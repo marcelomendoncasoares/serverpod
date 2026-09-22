@@ -91,6 +91,28 @@ extension BigIntJsonExtension on BigInt {
   String toJson() => toString();
 }
 
+/// Expose toJson on Decimal
+/// Expose static fromJson builder
+extension DecimalJsonExtension on Decimal {
+  /// Returns a deserialized version of the [Decimal].
+  ///
+  /// The [scale] parameter is only used to deserialize decimal values stored
+  /// as integer scaled values in databases that do not support decimal values,
+  /// like SQLite. If the [scale] parameter is not provided and the value is an
+  /// [int], it will assume the [scale] as 0.
+  static Decimal fromJson(dynamic value, [int? scale]) {
+    if (value is Decimal) return value;
+    if (value is int) return Decimal.fromInt(value).shift(-(scale ?? 0));
+    if (value is BigInt) {
+      return Decimal.fromBigInt(value).shift(-(scale ?? 0));
+    }
+    return Decimal.parse(value as String);
+  }
+
+  /// Returns a serialized version of the [Decimal] as a [String].
+  String toJson() => toString();
+}
+
 /// Expose toJson on ByteData
 /// Expose static fromJson builder
 extension ByteDataJsonExtension on ByteData {
