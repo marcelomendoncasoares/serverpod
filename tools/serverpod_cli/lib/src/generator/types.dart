@@ -99,6 +99,14 @@ class TypeDefinition {
   /// If set, the data type of the database JSON column this type definition should use for serialization.
   SerializationDataType? serializationDataType;
 
+  /// Stores the precision of Decimal type (e.g., 10 for Decimal(10,2)).
+  /// Only populated for Decimal types with explicit precision.
+  final d.int? decimalPrecision;
+
+  /// Stores the scale of Decimal type (e.g., 2 for Decimal(10,2)).
+  /// Only populated for Decimal types with explicit precision and scale.
+  final d.int? decimalScale;
+
   EnumDefinition? enumDefinition;
 
   /// Creates an [TypeDefinition] from a given [DartType].
@@ -164,6 +172,8 @@ class TypeDefinition {
     this.classDefinition,
     this.recordFieldName,
     this.vectorDimension,
+    this.decimalPrecision,
+    this.decimalScale,
   });
 
   static const recordTypeClassName = '_Record';
@@ -189,6 +199,8 @@ class TypeDefinition {
   ];
 
   bool get isVectorType => vectorClassNames.contains(className);
+
+  bool get isDecimalType => className == 'Decimal';
 
   static List<String> get geographyClassNames => [
     'GeographyPoint',
@@ -251,6 +263,8 @@ class TypeDefinition {
     required bool nullable,
     bool customClass = false,
     d.int? vectorDimension,
+    d.int? decimalPrecision,
+    d.int? decimalScale,
   }) {
     var parts = mixed.split(':');
     var classname = parts.last;
@@ -265,6 +279,8 @@ class TypeDefinition {
       url: url.isNotEmpty ? url : null,
       customClass: customClass,
       vectorDimension: vectorDimension,
+      decimalPrecision: decimalPrecision,
+      decimalScale: decimalScale,
     );
   }
 
@@ -293,6 +309,8 @@ class TypeDefinition {
     classDefinition: classDefinition,
     recordFieldName: recordFieldName,
     vectorDimension: vectorDimension,
+    decimalPrecision: decimalPrecision,
+    decimalScale: decimalScale,
   );
 
   /// Get this [TypeDefinition], but non nullable.
@@ -309,6 +327,8 @@ class TypeDefinition {
     classDefinition: classDefinition,
     recordFieldName: recordFieldName,
     vectorDimension: vectorDimension,
+    decimalPrecision: decimalPrecision,
+    decimalScale: decimalScale,
   );
 
   /// Returns this [TypeDefinition] as a named record field
@@ -325,6 +345,8 @@ class TypeDefinition {
     classDefinition: classDefinition,
     recordFieldName: recordFieldName,
     vectorDimension: vectorDimension,
+    decimalPrecision: decimalPrecision,
+    decimalScale: decimalScale,
   );
 
   static String getRef(SerializableModelDefinition model) {
@@ -425,6 +447,7 @@ class TypeDefinition {
                 ([
                   'UuidValue',
                   ...geographyClassNames,
+                  'Decimal',
                   ...vectorClassNames,
                 ]).contains(className))) {
           // serverpod: reference
@@ -566,6 +589,7 @@ class TypeDefinition {
     if (className == 'UuidValue') return 'uuid';
     if (className == 'Uri') return 'text';
     if (className == 'BigInt') return 'text';
+    if (className == 'Decimal') return 'decimal';
     if (className == 'Vector') return 'vector';
     if (className == 'HalfVector') return 'halfvec';
     if (className == 'SparseVector') return 'sparsevec';
@@ -599,6 +623,7 @@ class TypeDefinition {
     if (className == 'UuidValue') return 'ColumnUuid';
     if (className == 'Uri') return 'ColumnUri';
     if (className == 'BigInt') return 'ColumnBigInt';
+    if (className == 'Decimal') return 'ColumnDecimal';
     if (className == 'Vector') return 'ColumnVector';
     if (className == 'HalfVector') return 'ColumnHalfVector';
     if (className == 'SparseVector') return 'ColumnSparseVector';
@@ -920,6 +945,8 @@ class TypeDefinition {
           : sharedModelDefinition?.type.moduleAlias ?? url,
       recordFieldName: recordFieldName,
       vectorDimension: vectorDimension,
+      decimalPrecision: decimalPrecision,
+      decimalScale: decimalScale,
     );
   }
 
@@ -935,6 +962,7 @@ class TypeDefinition {
     if (className == 'ByteData') return ValueType.byteData;
     if (className == 'UuidValue') return ValueType.uuidValue;
     if (className == 'BigInt') return ValueType.bigInt;
+    if (className == 'Decimal') return ValueType.decimal;
     if (className == 'Vector') return ValueType.vector;
     if (className == 'HalfVector') return ValueType.halfVector;
     if (className == 'SparseVector') return ValueType.sparseVector;
@@ -975,6 +1003,8 @@ class TypeDefinition {
         return DefaultValueAllowedType.uuidValue;
       case ValueType.bigInt:
         return DefaultValueAllowedType.bigInt;
+      case ValueType.decimal:
+        return DefaultValueAllowedType.decimal;
       case ValueType.duration:
         return DefaultValueAllowedType.duration;
       case ValueType.isEnum:
@@ -1006,7 +1036,11 @@ class TypeDefinition {
     var genericsString = generics.isNotEmpty ? '<${generics.join(',')}>' : '';
     var nullableString = nullable ? '?' : '';
     var urlString = url != null ? '$url:' : '';
-    var classRepr = isVectorType ? '$className($vectorDimension)' : className;
+    var classRepr = isVectorType
+        ? '$className($vectorDimension)'
+        : (isDecimalType && decimalPrecision != null)
+        ? '$className($decimalPrecision,${decimalScale ?? 0})'
+        : className;
     return '$urlString$classRepr$genericsString$nullableString';
   }
 }
@@ -1119,6 +1153,34 @@ TypeDefinition parseType(
         )
       : null;
 
+  int? decimalPrecision;
+  int? decimalScale;
+  if (className == 'Decimal' && trimmedInput.contains('(')) {
+    final match = RegExp(
+      r'^Decimal\(\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?\)\??$',
+    ).firstMatch(trimmedInput);
+    if (match == null) {
+      // Keep invalid syntax visible to the model validator instead of silently
+      // treating it as an unbounded decimal or aborting the analyzer.
+      return TypeDefinition.mixedUrlAndClassName(
+        mixed: trimmedInput,
+        nullable: isNullable,
+        generics: generics,
+        customClass: extraClasses == null,
+      );
+    }
+    decimalPrecision = int.tryParse(match.group(1)!);
+    decimalScale = match.group(2) == null ? 0 : int.tryParse(match.group(2)!);
+    if (decimalPrecision == null || decimalScale == null) {
+      return TypeDefinition.mixedUrlAndClassName(
+        mixed: trimmedInput,
+        nullable: isNullable,
+        generics: generics,
+        customClass: extraClasses == null,
+      );
+    }
+  }
+
   var extraClass = extraClasses?.cast<TypeDefinition?>().firstWhere(
     (c) => c?.className == className,
     orElse: () => null,
@@ -1134,6 +1196,8 @@ TypeDefinition parseType(
     generics: generics,
     customClass: extraClasses == null,
     vectorDimension: vectorDimension,
+    decimalPrecision: decimalPrecision,
+    decimalScale: decimalScale,
   );
 }
 
@@ -1167,6 +1231,7 @@ enum ValueType {
   byteData,
   uuidValue,
   bigInt,
+  decimal,
   list,
   set,
   map,
@@ -1193,6 +1258,7 @@ enum DefaultValueAllowedType {
   string,
   uuidValue,
   bigInt,
+  decimal,
   duration,
   uri,
   isEnum,

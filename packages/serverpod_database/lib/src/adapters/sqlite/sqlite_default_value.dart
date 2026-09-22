@@ -1,17 +1,20 @@
+import 'package:serverpod_serialization/serverpod_serialization.dart';
+
 import '../../../serverpod_database.dart';
+import 'decimal_encoding.dart';
 
 /// Extension methods for [ColumnType] to convert default values to SQLite.
-extension SqliteTypeDefinition on ColumnType {
+extension SqliteTypeDefinition on ColumnDefinition {
   /// Converts abstract default values to SQLite column default SQL.
   String? getSqliteColumnDefault(dynamic defaultValue) {
     if (defaultValue == null) return null;
 
-    if ((this == ColumnType.integer || this == ColumnType.bigint) &&
+    if ((columnType == ColumnType.integer || columnType == ColumnType.bigint) &&
         defaultValue == defaultIntSerial) {
       return 'AUTOINCREMENT';
     }
 
-    switch (this) {
+    switch (columnType) {
       case ColumnType.timestampWithoutTimeZone:
         if (defaultValue is! String) {
           throw StateError('Invalid DateTime default value: $defaultValue');
@@ -32,6 +35,12 @@ extension SqliteTypeDefinition on ColumnType {
           defaultUuidValueRandomV7 => _generateRandomUuidV7,
           _ => "X${defaultValue.replaceAll('-', '')}",
         };
+      case ColumnType.decimal:
+        return encodeSqliteDecimal(
+          Decimal.parse(defaultValue.toString()),
+          precision: decimalPrecision,
+          scale: decimalScale,
+        );
       default:
         return '$defaultValue';
     }
@@ -45,8 +54,10 @@ extension SqliteTypeDefinition on ColumnType {
 /// the dialect-neutral target database definition.
 String? sqliteSqlToAbstractDefault(
   String? sql,
-  ColumnType columnType,
-) {
+  ColumnType columnType, {
+  int? decimalPrecision,
+  int? decimalScale,
+}) {
   if (sql == null || sql.isEmpty) return null;
 
   switch (columnType) {
@@ -79,6 +90,12 @@ String? sqliteSqlToAbstractDefault(
             RegExp(r"^('.{8})(.{4})(.{4})(.{4})(.{12}')$"),
             (m) => '${m[1]}-${m[2]}-${m[3]}-${m[4]}-${m[5]}',
           );
+    case ColumnType.decimal:
+      return (decimalPrecision != null && decimalPrecision <= 18)
+          ? Decimal.fromBigInt(
+              BigInt.parse(sql),
+            ).shift(-(decimalScale ?? 0)).toString()
+          : sql.replaceAll("'", '');
     default:
       return sql;
   }

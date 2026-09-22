@@ -48,6 +48,8 @@ class PostgresValueEncoder extends PostgresTextEncoder implements ValueEncoder {
       return super.convert(input.toString(), escapeStrings: escapeStrings);
     } else if (input is BigInt) {
       return '\'${input.toString()}\'';
+    } else if (input is Decimal) {
+      return input.toString();
     } else if (input is Vector) {
       return '\'${input.toString().replaceAll(' ', '')}\'';
     } else if (input is HalfVector) {

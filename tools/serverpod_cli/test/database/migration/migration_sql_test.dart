@@ -203,12 +203,12 @@ void main() {
 
       expect(
         sql,
-        contains("('z_last_table', 'id', 'uuid', NULL);"),
+        contains("('z_last_table', 'id', 'uuid', NULL, NULL, NULL);"),
         reason: 'Must close VALUES with ";" to be valid SQL.',
       );
       expect(
         sql,
-        isNot(contains("('z_last_table', 'id', 'uuid', NULL),")),
+        isNot(contains("('z_last_table', 'id', 'uuid', NULL, NULL, NULL),")),
         reason: 'Trailing "," after the final row is invalid SQL.',
       );
     },

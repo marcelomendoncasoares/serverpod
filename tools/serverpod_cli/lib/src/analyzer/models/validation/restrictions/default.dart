@@ -69,6 +69,8 @@ class DefaultValueRestriction extends ValueRestriction {
         errors.addAll(_uuidValueValidation(value, span));
       case DefaultValueAllowedType.bigInt:
         errors.addAll(_bigIntValueValidation(value, span));
+      case DefaultValueAllowedType.decimal:
+        errors.addAll(_decimalValueValidation(value, span, field.type));
       case DefaultValueAllowedType.duration:
         errors.addAll(_durationValidation(value, span));
       case DefaultValueAllowedType.isEnum:
@@ -483,6 +485,49 @@ class DefaultValueRestriction extends ValueRestriction {
           span,
         ),
       ];
+    }
+
+    return [];
+  }
+
+  List<SourceSpanSeverityException> _decimalValueValidation(
+    dynamic value,
+    SourceSpan? span,
+    TypeDefinition type,
+  ) {
+    final decimal = value is Decimal
+        ? value
+        : value is String
+        ? Decimal.tryParse(value)
+        : null;
+    if (decimal == null) {
+      return [
+        SourceSpanSeverityException(
+          'The "$key" value must be a valid Decimal (e.g., "$key"=\'10.5\').',
+          span,
+        ),
+      ];
+    }
+
+    final precision = type.decimalPrecision;
+    final scale = type.decimalScale ?? 0;
+    if (precision != null &&
+        precision > 0 &&
+        precision <= 1000 &&
+        scale >= 0 &&
+        scale <= precision) {
+      final coefficient = decimal
+          .truncate(scale: scale)
+          .shift(scale)
+          .toBigInt();
+      if (coefficient.abs() >= BigInt.from(10).pow(precision)) {
+        return [
+          SourceSpanSeverityException(
+            'The "$key" value exceeds Decimal($precision,$scale) precision.',
+            span,
+          ),
+        ];
+      }
     }
 
     return [];

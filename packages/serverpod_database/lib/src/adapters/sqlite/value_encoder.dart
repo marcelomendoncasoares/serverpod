@@ -5,6 +5,7 @@ import 'package:serverpod_serialization/serverpod_serialization.dart';
 import 'package:sqlite3/common.dart' as sqlite3;
 
 import '../../../serverpod_database.dart';
+import 'decimal_encoding.dart';
 
 /// Encodes values for SQLite SQL literals.
 ///
@@ -56,6 +57,8 @@ class SqliteValueEncoder implements ValueEncoder {
       return "'${_escapeString(input.toString())}'";
     } else if (input is BigInt) {
       return "'${input.toString()}'";
+    } else if (input is Decimal) {
+      return "'$input'";
     } else if (input is String) {
       if (!escapeStrings) return input;
       return "'${_escapeString(input)}'";
@@ -127,6 +130,7 @@ class SqliteValueEncoder implements ValueEncoder {
       ColumnGeographyPolygon() => GeographyPolygonJsonExtension.fromJson(value),
       ColumnGeographyGeometryCollection() =>
         GeographyGeometryCollectionJsonExtension.fromJson(value),
+      ColumnDecimal() => DecimalJsonExtension.fromJson(value, column.scale),
       ColumnStructured() => _decodeJsonbValue(value),
       ColumnSerializable() => _decodeJsonValue(value),
       _ => value,
@@ -140,6 +144,14 @@ class SqliteValueEncoder implements ValueEncoder {
     dynamic value, {
     bool hasDefaults = false,
   }) {
+    if (column is ColumnDecimal && value != null) {
+      return encodeSqliteDecimal(
+        DecimalJsonExtension.fromJson(value),
+        precision: column.precision,
+        scale: column.scale,
+      );
+    }
+
     var encoded = convert(
       switch (column) {
         ColumnSerializable() || ColumnStructured() =>
@@ -157,6 +169,15 @@ class SqliteValueEncoder implements ValueEncoder {
   /// columns must use `jsonb(?)` as their SQL placeholder.
   Object? encodeColumnParameter(Column column, dynamic value) {
     if (value == null) return null;
+
+    if (column is ColumnDecimal) {
+      return encodeSqliteDecimalParameter(
+        DecimalJsonExtension.fromJson(value),
+        precision: column.precision,
+        scale: column.scale,
+      );
+    }
+
     if (column is ColumnSerializable || column is ColumnStructured) {
       return SerializationManager.encode(value);
     }

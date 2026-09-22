@@ -307,6 +307,166 @@ class ColumnBigInt extends _ValueOperatorColumn<BigInt>
   Expression _encodeValueForQuery(BigInt value) => EscapedExpression(value);
 }
 
+/// A [Column] holding [Decimal].
+///
+/// SQLite stores bounded decimals with precision at most 18 as scaled INTEGERs.
+/// Larger and unbounded decimals use TEXT, supporting equality and set filters
+/// but not numeric ordering or range comparisons.
+class ColumnDecimal extends ColumnComparable<Decimal>
+    with _ColumnComparisonBetweenOperations<Decimal> {
+  /// The total number of digits, or null for unbounded precision.
+  final int? precision;
+
+  /// The number of fractional digits. Bounded decimals default to scale zero.
+  final int? scale;
+
+  /// Creates a new [Column], typically in generated code.
+  ColumnDecimal(
+    super.columnName,
+    super.table, {
+    this.precision,
+    this.scale,
+    super.hasDefault,
+    super.fieldName,
+  });
+
+  /// Whether SQLite stores this column as a scaled integer.
+  bool get usesSqliteInteger => precision != null && precision! <= 18;
+
+  @override
+  Expression _encodeValueForQuery(Decimal value) =>
+      _DecimalValueExpression(this, value);
+
+  @override
+  Expression operator >(dynamic other) => _compare(other, '>');
+
+  @override
+  Expression operator >=(dynamic other) => _compare(other, '>=');
+
+  @override
+  Expression operator <(dynamic other) => _compare(other, '<');
+
+  @override
+  Expression operator <=(dynamic other) => _compare(other, '<=');
+
+  Expression _compare(dynamic other, String operator) {
+    if (other is! Decimal && other is! Column && other is! Expression) {
+      throw ArgumentError(
+        'Invalid type for comparison: ${other.runtimeType}, allowed types are Expression, Decimal or Column',
+      );
+    }
+    return _DecimalRangeExpression(this, other, operator);
+  }
+
+  @override
+  Expression between(Decimal min, Decimal max) =>
+      _DecimalBetweenExpression(this, min, max, negated: false);
+
+  @override
+  Expression notBetween(Decimal min, Decimal max) =>
+      _DecimalBetweenExpression(this, min, max, negated: true);
+}
+
+class _DecimalValueExpression extends Expression<Decimal> {
+  final ColumnDecimal column;
+
+  final Decimal value;
+
+  _DecimalValueExpression(this.column, this.value) : super(value);
+
+  @override
+  String toString() {
+    if (ValueEncoder.instance is! SqliteValueEncoder) {
+      return ValueEncoder.instance.convert(value);
+    }
+    if (!column.usesSqliteInteger) return "'$value'";
+
+    final scaled = value.shift(column.scale ?? 0);
+    final limit = Decimal.fromBigInt(BigInt.from(10).pow(column.precision!));
+    // A value off the column's scale or outside its precision cannot match.
+    // Use an exact, out-of-range integer instead of a floating point literal.
+    return scaled.isInteger && scaled.abs() < limit
+        ? scaled.toString()
+        : limit.toString();
+  }
+}
+
+class _DecimalRangeExpression extends Expression {
+  final ColumnDecimal column;
+  final dynamic other;
+  final String operator;
+
+  _DecimalRangeExpression(this.column, this.other, this.operator) : super(null);
+
+  @override
+  List<Column> get columns => [
+    column,
+    if (other is Column) other as Column,
+    if (other is Expression) ...(other as Expression).columns,
+  ];
+
+  @override
+  String toString() {
+    if (ValueEncoder.instance is! SqliteValueEncoder) {
+      final value = other is Decimal ? EscapedExpression(other) : other;
+      return '$column $operator $value';
+    }
+    if (!column.usesSqliteInteger) {
+      throw UnsupportedError(
+        'Numeric comparisons on SQLite TEXT Decimal columns are not supported.',
+      );
+    }
+    if (other is ColumnDecimal &&
+        (!(other as ColumnDecimal).usesSqliteInteger ||
+            ((other as ColumnDecimal).scale ?? 0) != (column.scale ?? 0))) {
+      throw UnsupportedError(
+        'SQLite Decimal column comparisons require the same integer scale.',
+      );
+    }
+    if (other is! Decimal) return '$column $operator $other';
+
+    final scaled = (other as Decimal).shift(column.scale ?? 0);
+    final boundary = operator == '>=' || operator == '<'
+        ? scaled.ceil()
+        : scaled.floor();
+    final limit = Decimal.fromBigInt(BigInt.from(10).pow(column.precision!));
+    // Clamp beyond the declared precision to avoid overflowing SQLite int64.
+    final clamped = boundary > limit
+        ? limit
+        : boundary < -limit
+        ? -limit
+        : boundary;
+    return '$column $operator $clamped';
+  }
+}
+
+class _DecimalBetweenExpression extends Expression {
+  final ColumnDecimal column;
+  final Decimal min;
+  final Decimal max;
+  final bool negated;
+
+  _DecimalBetweenExpression(
+    this.column,
+    this.min,
+    this.max, {
+    required this.negated,
+  }) : super(null);
+
+  @override
+  List<Column> get columns => [column];
+
+  @override
+  String toString() {
+    if (ValueEncoder.instance is SqliteValueEncoder) {
+      final range = (column >= min) & (column <= max);
+      return (negated ? ~range : range).toString();
+    }
+    return '$column ${negated ? 'NOT BETWEEN' : 'BETWEEN'} '
+        '${EscapedExpression(min)} AND ${EscapedExpression(max)}';
+  }
+}
+
 /// A [Column] holding an [int].
 class ColumnInt extends ColumnComparable<int>
     with _ColumnComparisonBetweenOperations<int> {

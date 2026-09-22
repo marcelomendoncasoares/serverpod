@@ -146,7 +146,7 @@ extension SqliteColumnDefinitionSqlGeneration on ColumnDefinition {
         .any((i) => i.elements.any((c) => c.definition == name));
 
     if (isPrimary || isUnique) return true;
-    final defaultSql = columnType.getSqliteColumnDefault(columnDefault);
+    final defaultSql = getSqliteColumnDefault(columnDefault);
     if (defaultSql == null) return false;
     final literal = _literalDefault.matchAsPrefix(defaultSql);
     return literal == null ||
@@ -179,12 +179,18 @@ extension SqliteColumnDefinitionSqlGeneration on ColumnDefinition {
       case ColumnType.geographyPolygon:
       case ColumnType.geographyGeometryCollection:
         type = 'TEXT';
+      case ColumnType.decimal:
+        // Numbers with up to 18 digits fit completely in an INTEGER column.
+        // Otherwise, store as TEXT to avoid overflow errors.
+        type = (decimalPrecision != null && decimalPrecision! <= 18)
+            ? 'INTEGER'
+            : 'TEXT';
       case ColumnType.unknown:
         throw const FormatException('Unknown column type');
     }
 
     var nullable = isNullable ? '' : ' NOT NULL';
-    var defaultSql = columnType.getSqliteColumnDefault(columnDefault);
+    var defaultSql = getSqliteColumnDefault(columnDefault);
 
     var defaultValue = defaultSql == null
         ? ''
@@ -573,6 +579,8 @@ String _sqlStoreColumnTypesForMigrations(
   out += '    "column_name" TEXT NOT NULL,\n';
   out += '    "column_type" TEXT NOT NULL,\n';
   out += '    "column_vector_dimension" INTEGER,\n';
+  out += '    "column_decimal_precision" INTEGER,\n';
+  out += '    "column_decimal_scale" INTEGER,\n';
   out += '    PRIMARY KEY ("table_name", "column_name")\n';
   out += ');\n';
   out += '\n';
@@ -592,7 +600,9 @@ String _sqlStoreColumnTypesForMigrations(
     out += "'$tableName', ";
     out += "'${column.name}', ";
     out += "'${column.columnType.name}', ";
-    out += "${column.vectorDimension ?? 'NULL'}";
+    out += "${column.vectorDimension ?? 'NULL'}, ";
+    out += "${column.decimalPrecision ?? 'NULL'}, ";
+    out += "${column.decimalScale ?? 'NULL'}";
     out += ')';
     out += (index == allColumns.length - 1) ? ';\n' : ',\n';
   }

@@ -60,16 +60,17 @@ class SqliteDatabaseAnalyzer extends DatabaseAnalyzer {
       'PRAGMA table_info($quotedTable)',
     );
 
+    final metadata = await database.unsafeQuery(
+      'SELECT * FROM serverpod_sqlite_schema WHERE table_name = @tableName',
+      parameters: QueryParameters.named({'tableName': tableName}),
+    );
     final columnTypes = {
-      for (var row in await database.unsafeQuery('''
-        SELECT "column_name",
-               "column_type",
-               "column_vector_dimension"
-        FROM serverpod_sqlite_schema
-        WHERE (table_name = '$tableName');'''))
-        row[0] as String: _ColumnInfo(
-          type: ColumnType.values.byName(row[1] as String),
-          vectorDimension: row[2] as int?,
+      for (final row in metadata.map((row) => row.toColumnMap()))
+        row['column_name'] as String: _ColumnInfo(
+          type: ColumnType.values.byName(row['column_type'] as String),
+          vectorDimension: row['column_vector_dimension'] as int?,
+          decimalPrecision: row['column_decimal_precision'] as int?,
+          decimalScale: row['column_decimal_scale'] as int?,
         ),
     };
 
@@ -87,10 +88,17 @@ class SqliteDatabaseAnalyzer extends DatabaseAnalyzer {
                 (columnType == ColumnType.integer ||
                     columnType == ColumnType.bigint)
             ? defaultIntSerial
-            : sqliteSqlToAbstractDefault(e[4] as String?, columnType),
+            : sqliteSqlToAbstractDefault(
+                e[4] as String?,
+                columnType,
+                decimalPrecision: schemaInfo?.decimalPrecision,
+                decimalScale: schemaInfo?.decimalScale,
+              ),
         columnType: columnType,
         isNullable: !isIdColumn && (e[3] as int?) != 1,
         vectorDimension: schemaInfo?.vectorDimension,
+        decimalPrecision: schemaInfo?.decimalPrecision,
+        decimalScale: schemaInfo?.decimalScale,
       );
     }).toList();
   }
@@ -288,9 +296,13 @@ extension on String {
 class _ColumnInfo {
   final ColumnType type;
   final int? vectorDimension;
+  final int? decimalPrecision;
+  final int? decimalScale;
 
   _ColumnInfo({
     required this.type,
     required this.vectorDimension,
+    required this.decimalPrecision,
+    required this.decimalScale,
   });
 }

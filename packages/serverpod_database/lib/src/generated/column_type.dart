@@ -71,7 +71,10 @@ enum ColumnType implements _iss.SerializableModel {
   geographyPolygon,
 
   /// Dart type: [GeographyGeometryCollection]
-  geographyGeometryCollection;
+  geographyGeometryCollection,
+
+  /// Dart type: [Decimal]
+  decimal;
 
   static ColumnType fromJson(int index) {
     switch (index) {
@@ -113,6 +116,8 @@ enum ColumnType implements _iss.SerializableModel {
         return ColumnType.geographyPolygon;
       case 18:
         return ColumnType.geographyGeometryCollection;
+      case 19:
+        return ColumnType.decimal;
       default:
         throw ArgumentError(
           'Value "$index" cannot be converted to "ColumnType"',

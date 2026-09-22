@@ -42,3 +42,5 @@ values:
   - geographyPolygon
   ### Dart type: [GeographyGeometryCollection]
   - geographyGeometryCollection
+  ### Dart type: [Decimal]
+  - decimal

@@ -1,7 +1,8 @@
 import 'package:meta/meta.dart';
 
+import 'package:serverpod_shared/serverpod_shared.dart';
+
 import '../../../serverpod_database.dart';
-import '../../util/column_type_extension.dart';
 import 'postgres_default_value.dart';
 
 @internal
@@ -95,7 +96,9 @@ SELECT column_name, column_default, is_nullable,
          WHEN (data_type = 'USER-DEFINED') THEN udt_name
          ELSE data_type
        END as data_type,
-       CASE WHEN (udt_name IN ($vectorTypes)) THEN a.atttypmod ELSE NULL END as vector_size
+       CASE WHEN (udt_name IN ($vectorTypes)) THEN a.atttypmod ELSE NULL END as vector_size,
+       CASE WHEN (data_type = 'numeric') THEN numeric_precision ELSE NULL END as decimal_precision,
+       CASE WHEN (data_type = 'numeric') THEN numeric_scale ELSE NULL END as decimal_scale
 FROM information_schema.columns
   LEFT JOIN pg_catalog.pg_attribute a ON a.attname = column_name
   LEFT JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
@@ -107,7 +110,7 @@ ORDER BY ordinal_position;
     );
 
     return queryResult.map((e) {
-      var columnType = ExtendedColumnType.fromSqlType(e[3]);
+      var columnType = (e[3] as String).toColumnType();
 
       return ColumnDefinition(
         name: e[0] as String,
@@ -116,6 +119,8 @@ ORDER BY ordinal_position;
         // SQL outputs YES or NO. So we have to convert it to a bool manually.
         isNullable: e[2] == 'YES',
         vectorDimension: e[4],
+        decimalPrecision: e[5] as int?,
+        decimalScale: e[6] as int?,
       );
     }).toList();
   }
@@ -422,5 +427,17 @@ extension on String {
     } else {
       return this;
     }
+  }
+}
+
+extension on String {
+  ColumnType toColumnType() {
+    var target = databaseTypeToLowerCamelCase(this);
+    if (target == 'numeric') target = 'decimal';
+
+    for (var value in ColumnType.values) {
+      if (value.name == target) return value;
+    }
+    return ColumnType.unknown;
   }
 }

@@ -1611,11 +1611,21 @@ class SqliteDatabaseConnection extends DatabaseConnection<SqlitePoolManager> {
     Column<dynamic>? orderBy,
   ) {
     assert(orderByList == null || orderBy == null);
-    if (orderBy != null) {
-      return [orderBy is Order ? orderBy : orderBy.asc()];
+    final orders = orderBy != null
+        ? [orderBy is Order ? orderBy : orderBy.asc()]
+        : orderByList?.asOrderBy();
+    if (orders == null || orders.isEmpty) return null;
+
+    for (final order in orders) {
+      if (order.column case ColumnDecimal(
+        :final usesSqliteInteger,
+      ) when !usesSqliteInteger) {
+        throw UnsupportedError(
+          'Numeric ordering on SQLite TEXT Decimal columns is not supported.',
+        );
+      }
     }
-    if (orderByList == null || orderByList.isEmpty) return null;
-    return orderByList.asOrderBy();
+    return orders;
   }
 
   /// Parses [sql] into statements using [SqlEngine.parse] (tokenizer

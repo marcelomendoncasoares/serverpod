@@ -64,6 +64,12 @@ extension ColumnComparisons on ColumnDefinition {
       return true;
     }
 
+    // Decimal precision/scale changes require dropping and recreating the column.
+    if (decimalPrecision != other.decimalPrecision ||
+        decimalScale != other.decimalScale) {
+      return false;
+    }
+
     return other.columnType == columnType;
   }
 

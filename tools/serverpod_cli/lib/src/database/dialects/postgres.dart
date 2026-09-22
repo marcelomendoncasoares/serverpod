@@ -250,6 +250,11 @@ extension PostgresColumnDefinitionPgSqlGeneration on ColumnDefinition {
       case ColumnType.geographyGeometryCollection:
         type = 'geography(GeometryCollection,${Geography.defaultSrid})';
         break;
+      case ColumnType.decimal:
+        type = (decimalPrecision != null)
+            ? 'decimal($decimalPrecision,${decimalScale ?? 0})'
+            : 'decimal';
+        break;
       case ColumnType.unknown:
         throw (const FormatException('Unknown column type'));
     }

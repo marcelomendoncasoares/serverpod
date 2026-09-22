@@ -9,6 +9,7 @@ import 'package:serverpod_cli/src/util/extensions.dart';
 import 'package:serverpod_cli/src/util/model_helper.dart';
 import 'package:serverpod_cli/src/util/yaml_docs.dart';
 import 'package:serverpod_database/serverpod_database.dart';
+import 'package:serverpod_serialization/serverpod_serialization.dart';
 import 'package:source_span/source_span.dart';
 import 'package:yaml/yaml.dart';
 
@@ -400,13 +401,13 @@ class ModelParser {
     var scope = _parseClassFieldScope(node, serverOnlyClass);
     var shouldPersist = _parseShouldPersist(node);
 
-    var defaultModelValue = _parseDefaultValue(
-      node,
-      Keyword.defaultModelKey,
+    var defaultModelValue = _truncateDecimalDefaultValue(
+      _parseDefaultValue(node, Keyword.defaultModelKey),
+      typeResult,
     );
-    var defaultPersistValue = _parseDefaultValue(
-      node,
-      Keyword.defaultPersistKey,
+    var defaultPersistValue = _truncateDecimalDefaultValue(
+      _parseDefaultValue(node, Keyword.defaultPersistKey),
+      typeResult,
     );
 
     RelationDefinition? relation = _parseRelation(
@@ -602,6 +603,21 @@ class ModelParser {
     }
 
     return value;
+  }
+
+  static dynamic _truncateDecimalDefaultValue(
+    dynamic value,
+    TypeDefinition type,
+  ) {
+    var scale = type.decimalScale;
+    if (!type.isDecimalType || scale == null || value is! String) {
+      return value;
+    }
+
+    final decimal = Decimal.tryParse(value);
+    if (decimal == null || scale < 0 || scale > 1000) return value;
+
+    return decimal.truncate(scale: scale).toStringAsFixed(scale);
   }
 
   static bool _parseBooleanKey(YamlMap node, String key) {
@@ -987,6 +1003,8 @@ class ModelParser {
         if (lower == 'true') return true;
         if (lower == 'false') return false;
         return null;
+      case 'Decimal':
+        return Decimal.tryParse(valueStr);
       case 'String':
       default:
         var escaped = valueStr.replaceAll("'", r"\'");

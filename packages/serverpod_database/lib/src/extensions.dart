@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:serverpod_serialization/serverpod_serialization.dart';
 
 import '../serverpod_database.dart';
 import 'migrations/table_comparison_warning.dart';
@@ -268,7 +269,17 @@ extension ColumnComparisons on ColumnDefinition {
       );
     }
 
-    if (!ignoreDefault && columnDefault != other.columnDefault) {
+    final parsedDefault = columnDefault == null
+        ? null
+        : Decimal.tryParse(columnDefault!);
+    final defaultsEqual =
+        columnType == ColumnType.decimal &&
+            other.columnType == ColumnType.decimal &&
+            parsedDefault != null &&
+            other.columnDefault != null
+        ? parsedDefault == Decimal.tryParse(other.columnDefault!)
+        : columnDefault == other.columnDefault;
+    if (!ignoreDefault && !defaultsEqual) {
       mismatches.add(
         ColumnComparisonWarning(
           name: 'default value',
@@ -284,6 +295,26 @@ extension ColumnComparisons on ColumnDefinition {
           name: 'vector dimension',
           expected: '$vectorDimension',
           found: '${other.vectorDimension}',
+        ),
+      );
+    }
+
+    if (decimalPrecision != other.decimalPrecision) {
+      mismatches.add(
+        ColumnComparisonWarning(
+          name: 'decimal precision',
+          expected: '$decimalPrecision',
+          found: '${other.decimalPrecision}',
+        ),
+      );
+    }
+
+    if (decimalScale != other.decimalScale) {
+      mismatches.add(
+        ColumnComparisonWarning(
+          name: 'decimal scale',
+          expected: '$decimalScale',
+          found: '${other.decimalScale}',
         ),
       );
     }
@@ -613,6 +644,7 @@ extension FilterConstraintGenerator on FilterConstraint {
     if (columnType == ColumnType.integer ||
         columnType == ColumnType.bigint ||
         columnType == ColumnType.doublePrecision ||
+        columnType == ColumnType.decimal ||
         columnType == ColumnType.boolean) {
       formattedValue = value;
     } else if (columnType == ColumnType.text) {
