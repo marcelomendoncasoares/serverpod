@@ -52,6 +52,10 @@ import 'defaults/datetime/datetime_default.dart' as _iro0mlkq;
 import 'defaults/datetime/datetime_default_mix.dart' as _igjm2894;
 import 'defaults/datetime/datetime_default_model.dart' as _ivkcoq83;
 import 'defaults/datetime/datetime_default_persist.dart' as _iaqar0o9;
+import 'defaults/decimal/decimal_default.dart' as _idmjr53b;
+import 'defaults/decimal/decimal_default_mix.dart' as _ixhjvl2d;
+import 'defaults/decimal/decimal_default_model.dart' as _i956tstv;
+import 'defaults/decimal/decimal_default_persist.dart' as _igdbb2i4;
 import 'defaults/double/double_default.dart' as _izu05ym4;
 import 'defaults/double/double_default_mix.dart' as _iou6kksr;
 import 'defaults/double/double_default_model.dart' as _i9xv7g6i;
@@ -154,6 +158,8 @@ import 'object_field_persist.dart' as _i9ffbppf;
 import 'object_field_scopes.dart' as _iahgl0he;
 import 'object_with_bit.dart' as _ioxr67zo;
 import 'object_with_bytedata.dart' as _iz58zhle;
+import 'object_with_decimal.dart' as _ivzv26a7;
+import 'object_with_decimal_precision.dart' as _ifoxajqq;
 import 'object_with_duration.dart' as _ijtijns8;
 import 'object_with_dynamic.dart' as _i9hzn3wb;
 import 'object_with_enum.dart' as _ip2vqluy;
@@ -209,6 +215,10 @@ export 'defaults/datetime/datetime_default.dart';
 export 'defaults/datetime/datetime_default_mix.dart';
 export 'defaults/datetime/datetime_default_model.dart';
 export 'defaults/datetime/datetime_default_persist.dart';
+export 'defaults/decimal/decimal_default.dart';
+export 'defaults/decimal/decimal_default_mix.dart';
+export 'defaults/decimal/decimal_default_model.dart';
+export 'defaults/decimal/decimal_default_persist.dart';
 export 'defaults/double/double_default.dart';
 export 'defaults/double/double_default_mix.dart';
 export 'defaults/double/double_default_model.dart';
@@ -296,6 +306,8 @@ export 'object_field_persist.dart';
 export 'object_field_scopes.dart';
 export 'object_with_bit.dart';
 export 'object_with_bytedata.dart';
+export 'object_with_decimal.dart';
+export 'object_with_decimal_precision.dart';
 export 'object_with_duration.dart';
 export 'object_with_dynamic.dart';
 export 'object_with_enum.dart';
@@ -366,6 +378,10 @@ class Protocol extends _isd.DatabaseSerializationManager
       _isc.getType<_igjm2894.DateTimeDefaultMix>,
       _isc.getType<_ivkcoq83.DateTimeDefaultModel>,
       _isc.getType<_iaqar0o9.DateTimeDefaultPersist>,
+      _isc.getType<_idmjr53b.DecimalDefault>,
+      _isc.getType<_ixhjvl2d.DecimalDefaultMix>,
+      _isc.getType<_i956tstv.DecimalDefaultModel>,
+      _isc.getType<_igdbb2i4.DecimalDefaultPersist>,
       _isc.getType<_izu05ym4.DoubleDefault>,
       _isc.getType<_iou6kksr.DoubleDefaultMix>,
       _isc.getType<_i9xv7g6i.DoubleDefaultModel>,
@@ -455,6 +471,8 @@ class Protocol extends _isd.DatabaseSerializationManager
       _isc.getType<_iahgl0he.ObjectFieldScopes>,
       _isc.getType<_ioxr67zo.ObjectWithBit>,
       _isc.getType<_iz58zhle.ObjectWithByteData>,
+      _isc.getType<_ivzv26a7.ObjectWithDecimal>,
+      _isc.getType<_ifoxajqq.ObjectWithDecimalPrecision>,
       _isc.getType<_ijtijns8.ObjectWithDuration>,
       _isc.getType<_i9hzn3wb.ObjectWithDynamic>,
       _isc.getType<_ip2vqluy.ObjectWithEnum>,
@@ -510,6 +528,10 @@ class Protocol extends _isd.DatabaseSerializationManager
       _isc.getType<_igjm2894.DateTimeDefaultMix?>,
       _isc.getType<_ivkcoq83.DateTimeDefaultModel?>,
       _isc.getType<_iaqar0o9.DateTimeDefaultPersist?>,
+      _isc.getType<_idmjr53b.DecimalDefault?>,
+      _isc.getType<_ixhjvl2d.DecimalDefaultMix?>,
+      _isc.getType<_i956tstv.DecimalDefaultModel?>,
+      _isc.getType<_igdbb2i4.DecimalDefaultPersist?>,
       _isc.getType<_izu05ym4.DoubleDefault?>,
       _isc.getType<_iou6kksr.DoubleDefaultMix?>,
       _isc.getType<_i9xv7g6i.DoubleDefaultModel?>,
@@ -599,6 +621,8 @@ class Protocol extends _isd.DatabaseSerializationManager
       _isc.getType<_iahgl0he.ObjectFieldScopes?>,
       _isc.getType<_ioxr67zo.ObjectWithBit?>,
       _isc.getType<_iz58zhle.ObjectWithByteData?>,
+      _isc.getType<_ivzv26a7.ObjectWithDecimal?>,
+      _isc.getType<_ifoxajqq.ObjectWithDecimalPrecision?>,
       _isc.getType<_ijtijns8.ObjectWithDuration?>,
       _isc.getType<_i9hzn3wb.ObjectWithDynamic?>,
       _isc.getType<_ip2vqluy.ObjectWithEnum?>,
@@ -1633,6 +1657,123 @@ class Protocol extends _isd.DatabaseSerializationManager
       managed: true,
     ),
     _isd.TableDefinition(
+      name: 'object_with_decimal_precision',
+      dartName: 'ObjectWithDecimalPrecision',
+      schema: 'public',
+      module: 'serverpod_test_sqlite',
+      columns: [
+        _isd.ColumnDefinition(
+          name: 'id',
+          columnType: _isd.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isd.ColumnDefinition(
+          name: 'price',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: false,
+          dartType: 'Decimal(10,2)',
+          decimalPrecision: 10,
+          decimalScale: 2,
+        ),
+        _isd.ColumnDefinition(
+          name: 'priceNullable',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: true,
+          dartType: 'Decimal(10,2)?',
+          decimalPrecision: 10,
+          decimalScale: 2,
+        ),
+        _isd.ColumnDefinition(
+          name: 'quantity',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: false,
+          dartType: 'Decimal(19,4)',
+          decimalPrecision: 19,
+          decimalScale: 4,
+        ),
+        _isd.ColumnDefinition(
+          name: 'unbounded',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: false,
+          dartType: 'Decimal',
+        ),
+        _isd.ColumnDefinition(
+          name: 'priceWithDefault',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: false,
+          dartType: 'Decimal(10,2)',
+          columnDefault: '9.99',
+          decimalPrecision: 10,
+          decimalScale: 2,
+        ),
+        _isd.ColumnDefinition(
+          name: 'priceWithDefaultNullable',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: true,
+          dartType: 'Decimal(10,2)?',
+          columnDefault: '1.23',
+          decimalPrecision: 10,
+          decimalScale: 2,
+        ),
+        _isd.ColumnDefinition(
+          name: 'quantityWithDefault',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: false,
+          dartType: 'Decimal(19,4)',
+          columnDefault: '100.0000',
+          decimalPrecision: 19,
+          decimalScale: 4,
+        ),
+        _isd.ColumnDefinition(
+          name: 'integer',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: true,
+          dartType: 'Decimal(18,0)?',
+          decimalPrecision: 18,
+          decimalScale: 0,
+        ),
+        _isd.ColumnDefinition(
+          name: 'fractional',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: true,
+          dartType: 'Decimal(18,18)?',
+          decimalPrecision: 18,
+          decimalScale: 18,
+        ),
+        _isd.ColumnDefinition(
+          name: 'maximum',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: true,
+          dartType: 'Decimal(18,2)?',
+          decimalPrecision: 18,
+          decimalScale: 2,
+        ),
+        _isd.ColumnDefinition(
+          name: 'roundedDefault',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: true,
+          dartType: 'Decimal(10,2)?',
+          columnDefault: '12.34',
+          decimalPrecision: 10,
+          decimalScale: 2,
+        ),
+        _isd.ColumnDefinition(
+          name: 'wholeDefault',
+          columnType: _isd.ColumnType.decimal,
+          isNullable: true,
+          dartType: 'Decimal(10,2)?',
+          columnDefault: '12.00',
+          decimalPrecision: 10,
+          decimalScale: 2,
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isd.TableDefinition(
       name: 'order',
       dartName: 'Order',
       schema: 'public',
@@ -2456,6 +2597,18 @@ class Protocol extends _isd.DatabaseSerializationManager
     if (t == _iaqar0o9.DateTimeDefaultPersist) {
       return _iaqar0o9.DateTimeDefaultPersist.fromJson(data) as T;
     }
+    if (t == _idmjr53b.DecimalDefault) {
+      return _idmjr53b.DecimalDefault.fromJson(data) as T;
+    }
+    if (t == _ixhjvl2d.DecimalDefaultMix) {
+      return _ixhjvl2d.DecimalDefaultMix.fromJson(data) as T;
+    }
+    if (t == _i956tstv.DecimalDefaultModel) {
+      return _i956tstv.DecimalDefaultModel.fromJson(data) as T;
+    }
+    if (t == _igdbb2i4.DecimalDefaultPersist) {
+      return _igdbb2i4.DecimalDefaultPersist.fromJson(data) as T;
+    }
     if (t == _izu05ym4.DoubleDefault) {
       return _izu05ym4.DoubleDefault.fromJson(data) as T;
     }
@@ -2723,6 +2876,12 @@ class Protocol extends _isd.DatabaseSerializationManager
     if (t == _iz58zhle.ObjectWithByteData) {
       return _iz58zhle.ObjectWithByteData.fromJson(data) as T;
     }
+    if (t == _ivzv26a7.ObjectWithDecimal) {
+      return _ivzv26a7.ObjectWithDecimal.fromJson(data) as T;
+    }
+    if (t == _ifoxajqq.ObjectWithDecimalPrecision) {
+      return _ifoxajqq.ObjectWithDecimalPrecision.fromJson(data) as T;
+    }
     if (t == _ijtijns8.ObjectWithDuration) {
       return _ijtijns8.ObjectWithDuration.fromJson(data) as T;
     }
@@ -2904,6 +3063,26 @@ class Protocol extends _isd.DatabaseSerializationManager
     if (t == _isc.getType<_iaqar0o9.DateTimeDefaultPersist?>()) {
       return (data != null
               ? _iaqar0o9.DateTimeDefaultPersist.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_idmjr53b.DecimalDefault?>()) {
+      return (data != null ? _idmjr53b.DecimalDefault.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ixhjvl2d.DecimalDefaultMix?>()) {
+      return (data != null ? _ixhjvl2d.DecimalDefaultMix.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i956tstv.DecimalDefaultModel?>()) {
+      return (data != null
+              ? _i956tstv.DecimalDefaultModel.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_igdbb2i4.DecimalDefaultPersist?>()) {
+      return (data != null
+              ? _igdbb2i4.DecimalDefaultPersist.fromJson(data)
               : null)
           as T;
     }
@@ -3267,6 +3446,16 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (t == _isc.getType<_iz58zhle.ObjectWithByteData?>()) {
       return (data != null ? _iz58zhle.ObjectWithByteData.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ivzv26a7.ObjectWithDecimal?>()) {
+      return (data != null ? _ivzv26a7.ObjectWithDecimal.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ifoxajqq.ObjectWithDecimalPrecision?>()) {
+      return (data != null
+              ? _ifoxajqq.ObjectWithDecimalPrecision.fromJson(data)
+              : null)
           as T;
     }
     if (t == _isc.getType<_ijtijns8.ObjectWithDuration?>()) {
@@ -4127,6 +4316,10 @@ class Protocol extends _isd.DatabaseSerializationManager
       _igjm2894.DateTimeDefaultMix => 'DateTimeDefaultMix',
       _ivkcoq83.DateTimeDefaultModel => 'DateTimeDefaultModel',
       _iaqar0o9.DateTimeDefaultPersist => 'DateTimeDefaultPersist',
+      _idmjr53b.DecimalDefault => 'DecimalDefault',
+      _ixhjvl2d.DecimalDefaultMix => 'DecimalDefaultMix',
+      _i956tstv.DecimalDefaultModel => 'DecimalDefaultModel',
+      _igdbb2i4.DecimalDefaultPersist => 'DecimalDefaultPersist',
       _izu05ym4.DoubleDefault => 'DoubleDefault',
       _iou6kksr.DoubleDefaultMix => 'DoubleDefaultMix',
       _i9xv7g6i.DoubleDefaultModel => 'DoubleDefaultModel',
@@ -4222,6 +4415,8 @@ class Protocol extends _isd.DatabaseSerializationManager
       _iahgl0he.ObjectFieldScopes => 'ObjectFieldScopes',
       _ioxr67zo.ObjectWithBit => 'ObjectWithBit',
       _iz58zhle.ObjectWithByteData => 'ObjectWithByteData',
+      _ivzv26a7.ObjectWithDecimal => 'ObjectWithDecimal',
+      _ifoxajqq.ObjectWithDecimalPrecision => 'ObjectWithDecimalPrecision',
       _ijtijns8.ObjectWithDuration => 'ObjectWithDuration',
       _i9hzn3wb.ObjectWithDynamic => 'ObjectWithDynamic',
       _ip2vqluy.ObjectWithEnum => 'ObjectWithEnum',
@@ -4320,6 +4515,14 @@ class Protocol extends _isd.DatabaseSerializationManager
         return 'DateTimeDefaultModel';
       case _iaqar0o9.DateTimeDefaultPersist():
         return 'DateTimeDefaultPersist';
+      case _idmjr53b.DecimalDefault():
+        return 'DecimalDefault';
+      case _ixhjvl2d.DecimalDefaultMix():
+        return 'DecimalDefaultMix';
+      case _i956tstv.DecimalDefaultModel():
+        return 'DecimalDefaultModel';
+      case _igdbb2i4.DecimalDefaultPersist():
+        return 'DecimalDefaultPersist';
       case _izu05ym4.DoubleDefault():
         return 'DoubleDefault';
       case _iou6kksr.DoubleDefaultMix():
@@ -4498,6 +4701,10 @@ class Protocol extends _isd.DatabaseSerializationManager
         return 'ObjectWithBit';
       case _iz58zhle.ObjectWithByteData():
         return 'ObjectWithByteData';
+      case _ivzv26a7.ObjectWithDecimal():
+        return 'ObjectWithDecimal';
+      case _ifoxajqq.ObjectWithDecimalPrecision():
+        return 'ObjectWithDecimalPrecision';
       case _ijtijns8.ObjectWithDuration():
         return 'ObjectWithDuration';
       case _i9hzn3wb.ObjectWithDynamic():
@@ -4667,6 +4874,18 @@ class Protocol extends _isd.DatabaseSerializationManager
     }
     if (dataClassName == 'DateTimeDefaultPersist') {
       return deserialize<_iaqar0o9.DateTimeDefaultPersist>(data['data']);
+    }
+    if (dataClassName == 'DecimalDefault') {
+      return deserialize<_idmjr53b.DecimalDefault>(data['data']);
+    }
+    if (dataClassName == 'DecimalDefaultMix') {
+      return deserialize<_ixhjvl2d.DecimalDefaultMix>(data['data']);
+    }
+    if (dataClassName == 'DecimalDefaultModel') {
+      return deserialize<_i956tstv.DecimalDefaultModel>(data['data']);
+    }
+    if (dataClassName == 'DecimalDefaultPersist') {
+      return deserialize<_igdbb2i4.DecimalDefaultPersist>(data['data']);
     }
     if (dataClassName == 'DoubleDefault') {
       return deserialize<_izu05ym4.DoubleDefault>(data['data']);
@@ -4943,6 +5162,12 @@ class Protocol extends _isd.DatabaseSerializationManager
     if (dataClassName == 'ObjectWithByteData') {
       return deserialize<_iz58zhle.ObjectWithByteData>(data['data']);
     }
+    if (dataClassName == 'ObjectWithDecimal') {
+      return deserialize<_ivzv26a7.ObjectWithDecimal>(data['data']);
+    }
+    if (dataClassName == 'ObjectWithDecimalPrecision') {
+      return deserialize<_ifoxajqq.ObjectWithDecimalPrecision>(data['data']);
+    }
     if (dataClassName == 'ObjectWithDuration') {
       return deserialize<_ijtijns8.ObjectWithDuration>(data['data']);
     }
@@ -5157,6 +5382,8 @@ class Protocol extends _isd.DatabaseSerializationManager
         return _iz2gvrid.NullsDistinctData.t;
       case _i9ffbppf.ObjectFieldPersist:
         return _i9ffbppf.ObjectFieldPersist.t;
+      case _ifoxajqq.ObjectWithDecimalPrecision:
+        return _ifoxajqq.ObjectWithDecimalPrecision.t;
       case _i2aw39a6.RelatedUniqueData:
         return _i2aw39a6.RelatedUniqueData.t;
       case _iv7egjxb.ModelWithRequiredField:
