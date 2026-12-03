@@ -2454,6 +2454,23 @@
           "columnType": 8,
           "isNullable": true,
           "dartType": "protocol:FutureCallScheduling?"
+        },
+        {
+          "__className__": "serverpod.ColumnDefinition",
+          "name": "serializedRetryPolicy",
+          "fieldName": "serializedRetryPolicy",
+          "columnType": 0,
+          "isNullable": true,
+          "dartType": "String?"
+        },
+        {
+          "__className__": "serverpod.ColumnDefinition",
+          "name": "failedAttempts",
+          "fieldName": "failedAttempts",
+          "columnType": 6,
+          "isNullable": false,
+          "columnDefault": "0",
+          "dartType": "int"
         }
       ],
       "foreignKeys": [],
@@ -5353,27 +5370,27 @@
     {
       "__className__": "serverpod.DatabaseMigrationVersionModel",
       "module": "serverpod_test_sqlite",
-      "version": "20261023150052772"
+      "version": "20261202235710434-decimal-storage"
     },
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod",
-      "version": "20260824182259319"
+      "version": "20261016112037532"
     },
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod_auth_core",
-      "version": "20260924105232991"
+      "version": "20261016112140362"
     },
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod_auth_idp",
-      "version": "20261015164015382"
+      "version": "20261125164232178"
     },
     {
       "__className__": "serverpod.DatabaseMigrationVersion",
       "module": "serverpod_test_shared_module",
-      "version": "20260824182514685"
+      "version": "20261016112309302"
     }
   ],
   "migrationApiVersion": 1

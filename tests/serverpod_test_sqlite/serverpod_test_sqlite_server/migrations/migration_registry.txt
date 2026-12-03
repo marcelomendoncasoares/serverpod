@@ -21,12 +21,5 @@
 20260914131428052
 20260924105445339
 20261015164108414
-<<<<<<< HEAD
 20261125164333880
-
-||||||| parent of 68b31dc84 (test(decimal): verify persistence across databases and web)
-
-=======
-20261023150052772
-
->>>>>>> 68b31dc84 (test(decimal): verify persistence across databases and web)
+20261202235710434-decimal-storage
